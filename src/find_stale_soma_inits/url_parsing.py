@@ -2,10 +2,13 @@
 """URL parsing utilities for extracting repo metadata from URLs."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from find_stale_soma_inits.sexp_helpers import exit_error
-from find_stale_soma_inits.types import RepoInfo
+
+if TYPE_CHECKING:
+    from find_stale_soma_inits.types import RepoInfo
 
 
 def parse_repo_url(url: str, ref: str | None) -> RepoInfo:

@@ -2,17 +2,19 @@
 """Extract elpaca-order and soma-inits from parsed init.el s-expressions."""
 from __future__ import annotations
 
-from typing import Any
-from find_stale_soma_inits.url_parsing import parse_repo_url
+from typing import TYPE_CHECKING, Any
 
 from find_stale_soma_inits.sexp_helpers import (
-    extract_symbol_list,
     exit_error,
+    extract_symbol_list,
     keyword_value,
     symbol_name,
     unwrap_quoted,
 )
-from find_stale_soma_inits.types import RepoInfo
+from find_stale_soma_inits.url_parsing import parse_repo_url
+
+if TYPE_CHECKING:
+    from find_stale_soma_inits.types import RepoInfo
 
 
 def extract_elpaca_repo(tree: list[Any]) -> RepoInfo:

@@ -10,7 +10,6 @@ import sexpdata
 
 from find_stale_soma_inits.elisp import strip_comments
 
-
 MAX_INIT_SIZE = 1_000_000
 
 

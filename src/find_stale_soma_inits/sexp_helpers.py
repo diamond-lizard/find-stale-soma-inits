@@ -18,7 +18,8 @@ def symbol_name(obj: Any) -> str | None:
         The symbol name string, or None.
     """
     if isinstance(obj, sexpdata.Symbol):
-        return obj.value()
+        result: str = obj.value()
+        return result
     return None
 
 
@@ -51,7 +52,7 @@ def unwrap_quoted(obj: Any) -> list[Any]:
         The inner list if Quoted, otherwise the object as-is.
     """
     if isinstance(obj, sexpdata.Quoted):
-        return obj.value()  # type: ignore[no-any-return]
+        return obj.x  # type: ignore[no-any-return]
     if isinstance(obj, list):
         return obj
     return [obj]
