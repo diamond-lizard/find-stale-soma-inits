@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""TypedDicts for all structured data used across the project."""
+from __future__ import annotations
+
+from typing import TypedDict
+
+
+class StaleResult(TypedDict):
+    """A repo entry where the pinned commit is behind the default branch.
+
+    Fields:
+        init_file: The soma init file name or 'init.el' for elpaca bootstrap.
+        repo_url: Canonical GitHub URL 'https://github.com/OWNER/REPO'.
+        pinned_ref: The :ref value from the init file.
+    """
+
+    init_file: str
+    repo_url: str
+    pinned_ref: str
+
+
+class _ErrorEntryRequired(TypedDict):
+    """Required fields for error entries."""
+
+    init_file: str
+    error: str
+
+
+class ErrorEntry(_ErrorEntryRequired, total=False):
+    """An error encountered during processing.
+
+    Fields:
+        init_file: Always present. The soma init file name or 'init.el'.
+        error: Always present. Descriptive error message.
+        repo_url: Present for API/network errors.
+        repo: Present for validation errors (raw invalid string).
+    """
+
+    repo_url: str
+    repo: str
+
+
+class _RepoInfoRequired(TypedDict):
+    """Required fields for repo info."""
+
+    owner: str
+    repo: str
+    init_file: str
+
+
+class RepoInfo(_RepoInfoRequired, total=False):
+    """Metadata extracted from an init file for a single repo.
+
+    Fields:
+        owner: Always present. Repository owner from OWNER/REPO.
+        repo: Always present. Repository name from OWNER/REPO.
+        host: Optional. Hosting service (e.g., 'github', 'gitlab.com').
+        init_file: Always present. The soma init file name or 'init.el'.
+        ref: Optional. The pinned :ref SHA, absent if not specified.
+    """
+
+    host: str
+    ref: str
+
+
+class _OutputDataRequired(TypedDict):
+    """Required fields for output data."""
+
+    results: list[StaleResult]
+    errors: list[ErrorEntry]
+
+
+class OutputData(_OutputDataRequired, total=False):
+    """Top-level JSON output structure.
+
+    Fields:
+        results: List of stale repo entries.
+        errors: List of error entries.
+        interrupted: True if the run was interrupted.
+    """
+
+    interrupted: bool

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Shell wrapper for find-stale-soma-inits.
+# Resolves symlinks, activates the project virtualenv, and invokes
+# python -m find_stale_soma_inits with all arguments passed through.
+set -euo pipefail
+
+# Resolve symlinks to find the real script location
+script_path="$(realpath "${BASH_SOURCE[0]}")"
+project_root="$(dirname "$(dirname "$script_path")")"
+
+# Activate the project's virtual environment
+# shellcheck disable=SC1091
+source "${project_root}/.venv/bin/activate"
+
+exec python -m find_stale_soma_inits "$@"
