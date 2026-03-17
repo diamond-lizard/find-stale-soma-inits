@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     import requests
 
 
-class SkipRepo(Exception):
+class SkipRepo(Exception):  # noqa: N818
     """Raised when a repo should be skipped from API checking.
 
     Attributes:
@@ -70,7 +70,7 @@ class APIError(Exception):
         self.host = host
 
 
-class RateLimited(Exception):
+class RateLimited(Exception):  # noqa: N818
     """Raised when a rate-limited response is detected.
 
     Caught by tenacity for retry; never propagates to the processing loop.
@@ -85,7 +85,7 @@ class RateLimited(Exception):
         self.response = response
 
 
-class AbortRun(Exception):
+class AbortRun(Exception):  # noqa: N818
     """Raised to abort the run and write partial results.
 
     Attributes:
