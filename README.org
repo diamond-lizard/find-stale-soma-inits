@@ -1,0 +1,172 @@
+* Overview
+
+=find-stale-soma-inits= scans an Emacs configuration for GitHub
+repository references used by [[https://github.com/progfolio/elpaca][elpaca]] and =use-package= declarations,
+then checks whether each repository's pinned commit (=:ref= SHA) is
+behind the latest commit on the repository's default branch.
+
+Unlike =soma-init-repo-check= (which checks whether forks are behind
+their upstream parents), this tool checks whether the local
+configuration's pinned SHAs are behind the tip of the /same/
+repository's default branch.
+
+For commits on non-default (feature) branches, the tool determines the
+merge-base with the default branch and reports the entry only if the
+default branch has advanced past that merge-base.
+
+The tool produces JSON output containing only entries that are behind,
+plus any errors encountered during processing.
+
+* Requirements
+
+- Python >= 3.12
+- A GitHub personal access token stored in [[https://www.passwordstore.org/][pass]] at
+  =github.com/fgpat/public-repos-only=
+- An Emacs configuration using elpaca with soma-init files
+
+* Installation
+
+Clone the repository and sync dependencies with [[https://docs.astral.sh/uv/][uv]]:
+
+#+begin_example
+git clone <repo-url> find-stale-soma-inits
+cd find-stale-soma-inits
+uv sync
+#+end_example
+
+* Usage
+
+#+begin_example
+find-stale-soma-inits OUTPUT_FILE [OPTIONS]
+#+end_example
+
+Or via the shell wrapper:
+
+#+begin_example
+bin/find-stale-soma-inits OUTPUT_FILE [OPTIONS]
+#+end_example
+
+** Arguments
+
+- =OUTPUT_FILE= :: Path to write the JSON results. Use =-= to write to
+  stdout.
+
+** Options
+
+- =--emacs-dir PATH= :: Path to the Emacs configuration directory.
+  Defaults to =~/.emacs.d/=.
+- =--output-format json= :: Output format. Currently only =json= is
+  supported (default).
+- =--quiet= :: Suppress progress messages and the summary on stderr.
+- =--help= :: Show usage information and exit.
+
+** Examples
+
+Write results to a file:
+
+#+begin_example
+bin/find-stale-soma-inits /tmp/stale-results.json
+#+end_example
+
+Write results to stdout with a custom Emacs directory:
+
+#+begin_example
+bin/find-stale-soma-inits - --emacs-dir ~/my-emacs-config/
+#+end_example
+
+Quiet mode (no progress or summary on stderr):
+
+#+begin_example
+bin/find-stale-soma-inits /tmp/stale-results.json --quiet
+#+end_example
+
+* Output Format
+
+The JSON output has two top-level keys:
+
+- =results= :: An array of stale entries, sorted by =init_file= then
+  =OWNER/REPO=. Each entry has:
+  - =init_file= :: The soma init file name (e.g.,
+    =soma-rainbow-mode-init.el=) or =init.el= for the elpaca bootstrap.
+  - =repo_url= :: The canonical GitHub URL (e.g.,
+    =https://github.com/OWNER/REPO=).
+  - =pinned_ref= :: The =:ref= SHA from the init file.
+- =errors= :: An array of error entries. Each entry always has
+  =init_file= and =error=. API/network errors also include =repo_url=.
+  Validation errors include =repo= (the raw invalid string).
+
+If the run was interrupted, an additional top-level field
+="interrupted": true= is present.
+
+** Example output
+
+#+begin_src json
+{
+  "results": [
+    {
+      "init_file": "init.el",
+      "repo_url": "https://github.com/emacs-packages/elpaca",
+      "pinned_ref": "5543a4f0019edefe9d7f6697d551276d1ed2b28c"
+    },
+    {
+      "init_file": "soma-rainbow-mode-init.el",
+      "repo_url": "https://github.com/emacs-packages/rainbow-mode",
+      "pinned_ref": "a8a8e2007148e3ab6d8bd332988d52e46fdc6657"
+    }
+  ],
+  "errors": []
+}
+#+end_src
+
+* Exit Codes
+
+- =0= :: Success.
+- =1= :: Fatal error or keyboard interrupt.
+- =2= :: Usage error (e.g., missing arguments).
+
+* How It Works
+
+1. Parses =init.el= to extract the elpaca bootstrap repo URL and =:ref=
+   SHA, and the =soma-inits= symbol list.
+2. For each soma init symbol, parses the corresponding =.el= file to
+   extract =:repo=, =:host=, and =:ref= from =use-package= /
+   =:ensure= declarations.
+3. Filters out repos without a =:ref=, non-GitHub repos, and invalid
+   =OWNER/REPO= values.
+4. For each valid GitHub repo with a =:ref=, queries the GitHub API to
+   determine whether the pinned commit is behind the tip of the
+   default branch.
+5. Writes JSON output containing only stale entries and errors.
+
+* Development
+
+Run the full test suite (ruff, mypy, pytest):
+
+#+begin_example
+make test
+#+end_example
+
+Run individual tools:
+
+#+begin_example
+make ruff       # Lint with ruff
+make mypy       # Type-check with mypy
+#+end_example
+
+* License
+
+find-stale-soma-inits - Check whether GitHub repos pinned by :ref SHAs in an Emacs elpaca/soma-init configuration are behind their default branch tips.
+Copyright (C) 2026  Sergey Goldgaber
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
