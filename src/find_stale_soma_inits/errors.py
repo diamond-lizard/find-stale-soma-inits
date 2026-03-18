@@ -45,8 +45,8 @@ def make_api_error(
     """
     if classification == ErrorClassification.NOT_FOUND:
         return APIError(
-            f"HTTP 404: repository not found (possible deleted"
-            f" repo or insufficient token permissions)",
+            "HTTP 404: repository not found (possible deleted"
+            " repo or insufficient token permissions)",
             host=host,
         )
     if classification == ErrorClassification.NON_RETRYABLE_4XX:

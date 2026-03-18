@@ -9,13 +9,13 @@ if TYPE_CHECKING:
     from requests import Response
 
 from find_stale_soma_inits.exceptions import APIError, RateLimited
+from find_stale_soma_inits.rate_limit import is_rate_limited
 from find_stale_soma_inits.response_checks import (
     check_content_length,
     check_content_type,
     extract_host,
     read_body,
 )
-from find_stale_soma_inits.rate_limit import is_rate_limited
 
 
 def _parse_json(body: bytes, host: str) -> dict[str, object]:

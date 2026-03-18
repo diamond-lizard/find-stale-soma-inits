@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from tenacity import RetryCallState
 
-from find_stale_soma_inits.exceptions import AbortRun, RateLimited
+from find_stale_soma_inits.exceptions import AbortRun
 from find_stale_soma_inits.rate_limit import compute_wait_time
 
 _MAX_RETRIES = 10

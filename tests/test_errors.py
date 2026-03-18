@@ -2,8 +2,6 @@
 """Tests for HTTP error classification, network errors, and field validation."""
 from __future__ import annotations
 
-import requests
-
 from find_stale_soma_inits.errors import (
     ErrorClassification,
     classify_http_error,

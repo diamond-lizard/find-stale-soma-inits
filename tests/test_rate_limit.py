@@ -2,7 +2,6 @@
 """Tests for rate limit detection, wait time, and retry logic."""
 from __future__ import annotations
 
-
 import time
 
 from requests import Response
