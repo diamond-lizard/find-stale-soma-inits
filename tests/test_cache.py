@@ -2,12 +2,15 @@
 """Tests for cache maintenance: cleanup of stale cache entries."""
 from __future__ import annotations
 
-from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 from requests import Request
 from requests_cache import CachedSession
-from requests_cache.models.response import CachedResponse
 from requests_cache.models.request import CachedRequest
+from requests_cache.models.response import CachedResponse
 
 from find_stale_soma_inits.cache import cleanup_cache
 

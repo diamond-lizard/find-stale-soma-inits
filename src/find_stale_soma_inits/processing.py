@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from requests_cache import CachedSession
 
+    from find_stale_soma_inits.types import ErrorEntry, RepoInfo, StaleResult
+
 from find_stale_soma_inits.cache import cleanup_cache
 from find_stale_soma_inits.error_tracker import ErrorThresholdTracker
 from find_stale_soma_inits.exceptions import AbortRun
@@ -22,7 +24,6 @@ from find_stale_soma_inits.process_inits import (
 from find_stale_soma_inits.progress import make_counters
 from find_stale_soma_inits.signal_handler import handle_interrupt
 from find_stale_soma_inits.summary import print_summary
-from find_stale_soma_inits.types import ErrorEntry, RepoInfo, StaleResult
 from find_stale_soma_inits.writer import write_output
 
 

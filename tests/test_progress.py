@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from io import StringIO
 
-from find_stale_soma_inits.progress import Counters, make_counters
+from find_stale_soma_inits.progress import make_counters
 from find_stale_soma_inits.progress_messages import (
     emit_checking,
     emit_skipping,

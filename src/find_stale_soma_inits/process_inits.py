@@ -12,14 +12,14 @@ if TYPE_CHECKING:
     from requests_cache import CachedSession
 
     from find_stale_soma_inits.error_tracker import ErrorThresholdTracker
+    from find_stale_soma_inits.progress import Counters
+    from find_stale_soma_inits.types import ErrorEntry, RepoInfo, StaleResult
 
 from find_stale_soma_inits.exceptions import FileProcessingError
 from find_stale_soma_inits.output import make_file_error_entry
 from find_stale_soma_inits.process_repo import process_one_repo
-from find_stale_soma_inits.progress import Counters
 from find_stale_soma_inits.soma_extract import extract_repos
 from find_stale_soma_inits.soma_parser import read_soma_init, resolve_init_path
-from find_stale_soma_inits.types import ErrorEntry, RepoInfo, StaleResult
 
 
 def process_elpaca(

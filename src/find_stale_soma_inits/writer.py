@@ -6,14 +6,16 @@ supports stdout mode via OUTPUT_FILE='-', and provides an early
 existence check to detect leftover output files before expensive work.
 """
 from __future__ import annotations
-import errno
 
+import errno
 import json
 import os
 import sys
 import tempfile
+from typing import TYPE_CHECKING
 
-from find_stale_soma_inits.types import OutputData
+if TYPE_CHECKING:
+    from find_stale_soma_inits.types import OutputData
 
 
 def check_output_exists(output_file: str) -> None:

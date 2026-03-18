@@ -7,8 +7,10 @@ Suppressed when quiet mode is active.
 from __future__ import annotations
 
 import sys
+from typing import TYPE_CHECKING
 
-from find_stale_soma_inits.progress import Counters
+if TYPE_CHECKING:
+    from find_stale_soma_inits.progress import Counters
 
 
 def print_summary(counters: Counters, *, quiet: bool) -> None:

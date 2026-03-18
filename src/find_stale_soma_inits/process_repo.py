@@ -12,6 +12,8 @@ if TYPE_CHECKING:
     from requests_cache import CachedSession
 
     from find_stale_soma_inits.error_tracker import ErrorThresholdTracker
+    from find_stale_soma_inits.progress import Counters
+    from find_stale_soma_inits.types import ErrorEntry, RepoInfo, StaleResult
 
 from find_stale_soma_inits.exceptions import APIError, SkipRepo, ValidationError
 from find_stale_soma_inits.filters import check_has_ref, check_host_is_github
@@ -20,14 +22,12 @@ from find_stale_soma_inits.output import (
     make_stale_result,
     make_validation_error_entry,
 )
-from find_stale_soma_inits.progress import Counters
 from find_stale_soma_inits.progress_messages import (
     emit_checking,
     emit_skipping,
     emit_validation_error,
 )
 from find_stale_soma_inits.staleness import check_staleness
-from find_stale_soma_inits.types import ErrorEntry, RepoInfo, StaleResult
 from find_stale_soma_inits.validation import validate_owner_repo
 
 

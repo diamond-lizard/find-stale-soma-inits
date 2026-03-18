@@ -7,11 +7,15 @@ reflecting only what was processed, and exits with code 1.
 from __future__ import annotations
 
 import sys
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from find_stale_soma_inits.progress import Counters
+    from find_stale_soma_inits.types import ErrorEntry, StaleResult
+
 
 from find_stale_soma_inits.output_assembly import assemble_output
-from find_stale_soma_inits.progress import Counters
 from find_stale_soma_inits.summary import print_summary
-from find_stale_soma_inits.types import ErrorEntry, StaleResult
 from find_stale_soma_inits.writer import write_output
 
 
