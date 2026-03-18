@@ -80,8 +80,8 @@ def create_session(
         cache_name=str(cache_path),
         backend="sqlite",
         expire_after=0,
-        auth=auth,
     )
+    session.auth = auth
     session.headers.update(_HEADERS)
     _secure_db_file(cache_path)
     urls_accessed: set[str] = set()
