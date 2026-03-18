@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
-"""CLI entry point for find-stale-soma-inits."""
+"""CLI entry point for find-stale-soma-inits.
+
+Defines the click command and orchestrates the full pipeline:
+pre-processing, repo checking, output writing, and summary.
+"""
 from __future__ import annotations
+
+import sys
 
 import click
 
@@ -30,5 +36,34 @@ def main(
     output_format: str,
     quiet: bool,
 ) -> None:
-    """Find soma-init files pinned to stale commits."""
-    click.echo(f"Output: {output_file}, Emacs dir: {emacs_dir}")
+    """Find soma-init files pinned to stale commits.
+
+    OUTPUT_FILE is the path to write JSON results, or '-' for stdout.
+    """
+    try:
+        _run(output_file, emacs_dir, quiet)
+    except KeyboardInterrupt:
+        _handle_keyboard_interrupt()
+
+
+def _run(output_file: str, emacs_dir: str, quiet: bool) -> None:
+    """Execute the full pipeline.
+
+    Input: output_file - path or '-'; emacs_dir - Emacs config dir;
+           quiet - suppress output.
+    Output: None. Writes JSON and exits.
+    """
+    from find_stale_soma_inits.pipeline import run_pipeline
+
+    run_pipeline(output_file, emacs_dir, quiet)
+
+
+def _handle_keyboard_interrupt() -> None:
+    """Handle KeyboardInterrupt at the top level.
+
+    Prints 'Interrupted.' and exits with code 1.
+    This handles interrupts before the processing loop begins.
+    Interrupts during processing are caught inside the pipeline.
+    """
+    print("Interrupted.", file=sys.stderr)
+    raise SystemExit(1)
