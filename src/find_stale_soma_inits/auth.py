@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from requests.auth import AuthBase
-from requests.models import PreparedRequest
+
+if TYPE_CHECKING:
+    from requests.models import PreparedRequest
 
 
 def retrieve_token() -> str:

@@ -2,8 +2,12 @@
 """Pre-API-call filtering for repo metadata completeness and host compatibility."""
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from find_stale_soma_inits.exceptions import SkipRepo
-from find_stale_soma_inits.types import RepoInfo
+
+if TYPE_CHECKING:
+    from find_stale_soma_inits.types import RepoInfo
 
 
 def check_host_is_github(repo: RepoInfo) -> None:
