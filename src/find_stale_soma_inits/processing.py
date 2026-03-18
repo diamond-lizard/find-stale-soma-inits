@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from requests_cache import CachedSession
 
+from find_stale_soma_inits.cache import cleanup_cache
 from find_stale_soma_inits.error_tracker import ErrorThresholdTracker
 from find_stale_soma_inits.exceptions import AbortRun
 from find_stale_soma_inits.output_assembly import assemble_output
@@ -70,19 +71,5 @@ def run_processing_loop(
     output = assemble_output(results, errors)
     write_output(output_file, output)
     print_summary(counters, quiet=quiet)
-    _cleanup_cache(session, urls_accessed)
+    cleanup_cache(session, urls_accessed)
 
-
-def _cleanup_cache(
-    session: CachedSession, urls_accessed: set[str],
-) -> None:
-    """Clean up stale cache entries after a successful run.
-
-    Input: session - the CachedSession; urls_accessed - URLs used.
-    Output: None. Removes stale entries from the cache.
-    """
-    try:
-        from find_stale_soma_inits.cache import cleanup_cache
-        cleanup_cache(session, urls_accessed)
-    except ImportError:
-        pass
