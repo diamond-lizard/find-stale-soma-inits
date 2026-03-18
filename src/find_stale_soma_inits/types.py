@@ -80,3 +80,19 @@ class OutputData(_OutputDataRequired, total=False):
     """
 
     interrupted: bool
+
+
+class CompareResult(TypedDict):
+    """Result of comparing a pinned SHA against the default branch.
+
+    Fields:
+        status: Translated status name (see TASK-09800).
+        ahead_by: Commits the head is ahead of the base.
+        behind_by: Commits the head is behind the base.
+        merge_base_sha: SHA of the merge-base commit.
+    """
+
+    status: str
+    ahead_by: int
+    behind_by: int
+    merge_base_sha: str
