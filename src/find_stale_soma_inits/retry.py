@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from tenacity import RetryCallState
 
-from find_stale_soma_inits.exceptions import AbortRun
+from find_stale_soma_inits.exceptions import AbortRun, RateLimited
 from find_stale_soma_inits.rate_limit import compute_wait_time
 
 _MAX_RETRIES = 10
@@ -22,7 +22,9 @@ def _get_wait_from_state(retry_state: RetryCallState) -> int:
     Input: retry_state - tenacity retry state with outcome.
     Output: wait time in seconds from the response headers.
     """
-    exc = retry_state.outcome.exception()  # type: ignore[union-attr]
+    assert retry_state.outcome is not None
+    exc = retry_state.outcome.exception()
+    assert isinstance(exc, RateLimited)
     return compute_wait_time(exc.response)
 
 
