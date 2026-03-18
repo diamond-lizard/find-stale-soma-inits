@@ -15,6 +15,7 @@ from find_stale_soma_inits.response_checks import (
     extract_host,
     read_body,
 )
+from find_stale_soma_inits.rate_limit import is_rate_limited
 
 
 def _parse_json(body: bytes, host: str) -> dict[str, object]:
@@ -33,23 +34,6 @@ def _parse_json(body: bytes, host: str) -> dict[str, object]:
     if not isinstance(result, dict):
         raise APIError("Expected JSON object, got other type", host=host)
     return result
-
-
-def _is_403_rate_limited(
-    response: Response, body: dict[str, object]
-) -> bool:
-    """Check if a 403 response indicates a rate limit.
-
-    Input: response - the 403 Response; body - parsed JSON body.
-    Output: True if rate-limited, False otherwise.
-    """
-    if response.headers.get("x-ratelimit-remaining") == "0":
-        return True
-    message = body.get("message", "")
-    return (
-        isinstance(message, str)
-        and "secondary rate limit" in message.lower()
-    )
 
 
 def process_response(
@@ -72,8 +56,10 @@ def process_response(
     check_content_type(response)
     body_bytes = read_body(response)
     parsed = _parse_json(body_bytes, host)
-    if response.status_code == 403 and _is_403_rate_limited(
-        response, parsed
+    if response.status_code == 403 and is_rate_limited(
+        response.status_code,
+        dict(response.headers),
+        parsed,
     ):
         raise RateLimited(response=response)
     return parsed, response.status_code
