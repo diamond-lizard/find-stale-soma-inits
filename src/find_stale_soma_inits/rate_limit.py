@@ -39,6 +39,20 @@ def is_rate_limited(
     )
 
 
+def _parse_int_header(value: str | None) -> int | None:
+    """Parse a header value as an integer, returning None on failure.
+
+    Input: value - header string or None.
+    Output: parsed integer, or None if absent or unparseable.
+    """
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except (ValueError, OverflowError):
+        return None
+
+
 def compute_wait_time(response: Response) -> int:
     """Compute how long to wait before retrying a rate-limited request.
 
@@ -51,17 +65,10 @@ def compute_wait_time(response: Response) -> int:
     """
     headers = response.headers
     if headers.get("x-ratelimit-remaining") == "0":
-        reset_str = headers.get("x-ratelimit-reset")
-        if reset_str is not None:
-            try:
-                wait = int(reset_str) - int(time.time())
-                return max(1, wait)
-            except (ValueError, OverflowError):
-                pass
-    retry_after = headers.get("retry-after")
-    if retry_after is not None:
-        try:
-            return max(1, int(retry_after))
-        except (ValueError, OverflowError):
-            pass
+        reset_val = _parse_int_header(headers.get("x-ratelimit-reset"))
+        if reset_val is not None:
+            return max(1, reset_val - int(time.time()))
+    retry_val = _parse_int_header(headers.get("retry-after"))
+    if retry_val is not None:
+        return max(1, retry_val)
     return 60
