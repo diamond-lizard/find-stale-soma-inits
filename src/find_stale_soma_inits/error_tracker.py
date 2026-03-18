@@ -43,7 +43,5 @@ class ErrorThresholdTracker:
         """
         count = self._counts.get(host, 0)
         if count >= _ERROR_THRESHOLD:
-            raise AbortRun(
-                f"Error threshold exceeded for {host}:"
-                f" {count} errors"
-            )
+            msg = f"Error threshold exceeded for {host}: {count} errors"
+            raise AbortRun(msg)
