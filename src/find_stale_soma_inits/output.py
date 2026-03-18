@@ -6,7 +6,7 @@ final sorted output object for JSON serialization.
 """
 from __future__ import annotations
 
-from find_stale_soma_inits.types import ErrorEntry, OutputData, StaleResult
+from find_stale_soma_inits.types import ErrorEntry, StaleResult
 
 
 def make_stale_result(
