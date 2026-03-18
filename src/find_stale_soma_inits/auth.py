@@ -79,8 +79,9 @@ class GitHubAuth(AuthBase):
         Input: A PreparedRequest about to be sent.
         Output: The same PreparedRequest, possibly with Authorization set.
         """
-        if r.url is not None:
-            hostname = urlparse(r.url).hostname or ""
-            if hostname.lower() == "api.github.com":
-                r.headers["Authorization"] = f"Bearer {self._token}"
+        if r.url is None:
+            return r
+        hostname = urlparse(r.url).hostname or ""
+        if hostname.lower() == "api.github.com":
+            r.headers["Authorization"] = f"Bearer {self._token}"
         return r
