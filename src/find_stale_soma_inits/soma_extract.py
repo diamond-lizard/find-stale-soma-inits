@@ -24,6 +24,7 @@ def extract_repos(tree: list[Any], init_file: str) -> list[RepoInfo]:
         List of RepoInfo dicts. May be empty if no :repo found.
     """
     results: list[RepoInfo] = []
+    seen: set[tuple[str, str, str]] = set()
     for form in tree:
         if not isinstance(form, list) or len(form) < 2:
             continue
@@ -31,7 +32,10 @@ def extract_repos(tree: list[Any], init_file: str) -> list[RepoInfo]:
             continue
         repo = _extract_from_use_package(form, init_file)
         if repo is not None:
-            results.append(repo)
+            key = (repo["owner"], repo["repo"], repo.get("ref", ""))
+            if key not in seen:
+                seen.add(key)
+                results.append(repo)
     return results
 
 

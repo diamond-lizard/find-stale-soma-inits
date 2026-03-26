@@ -59,3 +59,17 @@ def test_extract_repos_yields_ref() -> None:
     repos = extract_repos(tree, "soma-rainbow-mode-init.el")
     expected = "a8a8e2007148e3ab6d8bd332988d52e46fdc6657"
     assert repos[0]["ref"] == expected
+
+
+def test_extract_repos_deduplicates_same_repo() -> None:
+    """Three use-package forms referencing the same (owner, repo, ref)
+    should produce exactly one RepoInfo entry."""
+    path = resolve_init_path(
+        "soma-ivy-counsel-and-swiper-init", TEST_EMACS_DIR,
+    )
+    tree = read_soma_init(path, "soma-ivy-counsel-and-swiper-init.el")
+    repos = extract_repos(tree, "soma-ivy-counsel-and-swiper-init.el")
+    assert len(repos) == 1
+    assert repos[0]["owner"] == "emacs-packages"
+    assert repos[0]["repo"] == "swiper"
+    assert repos[0]["ref"] == "e33b028ed4b1258a211c87fd5fe801bed25de429"
